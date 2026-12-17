@@ -8,26 +8,40 @@ end
 set -l tmpdir (mktemp -d)
 cd $tmpdir
 
-mock uv --version "echo 'uv 0.13.13 (aarch64-apple-darwin)'"
 set -lx tide_uv_icon 󱔎
 
 _uv # CHECK:
 
 touch uv.lock
-_uv # CHECK: 󱔎 0.13.13
+_uv # CHECK:
 
-command rm uv.lock
+printf '3.12.5\n' >.python-version
+_uv # CHECK: 󱔎 3.12.5
+
+printf '3.12\n' >.python-version
+_uv # CHECK: 󱔎 3.12
+
+printf 'cpython-3.11.9\n' >.python-version
+_uv # CHECK: 󱔎 3.11.9
+
+command rm .python-version uv.lock
 printf '[project]\nname = "example"\n' >pyproject.toml
 _uv # CHECK:
 
-printf '[tool.uv]\n' >pyproject.toml
-_uv # CHECK: 󱔎 0.13.13
+printf '[tool.uv]\n[project]\nrequires-python = ">=3.13"\n' >pyproject.toml
+_uv # CHECK: 󱔎 3.13
+
+printf '3.12.5\n' >.python-version
+_uv # CHECK: 󱔎 3.12.5
+command rm .python-version
 
 printf '[build-system]\nbuild-backend = "uv_build"\n' >pyproject.toml
-_uv # CHECK: 󱔎 0.13.13
+_uv # CHECK:
 
-command rm pyproject.toml
 touch uv.toml
-_uv # CHECK: 󱔎 0.13.13
+_uv # CHECK:
+
+printf '[project]\nrequires-python = ">=3.10,<3.14"\n' >pyproject.toml
+_uv # CHECK: 󱔎 3.10
 
 command rm -r $tmpdir
