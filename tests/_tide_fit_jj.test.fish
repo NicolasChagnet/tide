@@ -20,7 +20,7 @@ set -g fake_bin (mktemp -d)
 printf '#!/bin/sh
 case "$*" in
   *"workspace list"*) printf "default\\n" ;;
-  *"log"*) printf "xyz999\\t.\\tfeature/my-at-bookmark-name\\tdefault\\tdef999\\t*\\tfalse\\ta fairly long description\\nanc111\\tparent-bookmark\\n" ;;
+  *"log"*) printf "xyz999\\t.\\tfeature/my-at-bookmark-name\\tdefault\\t*\\tfalse\\ta fairly long description\\nanc111\\tparent-bookmark\\n" ;;
 esac
 ' >$fake_bin/jj
 chmod +x $fake_bin/jj
@@ -52,30 +52,30 @@ end
 # One line: each step down drops one more field, and the directory always
 # keeps its full width
 _draw_widths 1 110 85 60 49 42 30 110
-# CHECK: 110: ~/jj-fit (@ xyz999 my-at-bookmark-name def999 * a fairly long descriptio… parent-bookmark↑1 ↑2){{ *}}
-# CHECK: 85: ~/jj-fit (@ xyz999 my-at-bookmark-name def999 * parent-bookmark↑1 ↑2){{ *}}
-# CHECK: 60: ~/jj-fit (@ xyz999 my-at-bookmark-name def999 * ↑2){{ *}}
+# CHECK: 110: ~/jj-fit (@ xyz999 my-at-bookmark-name * a fairly long descriptio… parent-bookmark↑1 ↑2){{ *}}
+# CHECK: 85: ~/jj-fit (@ xyz999 my-at-bookmark-name * parent-bookmark↑1 ↑2){{ *}}
+# CHECK: 60: ~/jj-fit (@ xyz999 my-at-bookmark-name * ↑2){{ *}}
 # CHECK: 49: ~/jj-fit (@ xyz999 my-at-bookmark-name * ↑2){{ *}}
 # CHECK: 42: ~/jj-fit (@ xyz999 my-at-bookma… * ↑2){{ *}}
 # CHECK: 30: ~/jj-fit (@ xyz999 * ↑2){{ *}}
-# CHECK: 110: ~/jj-fit (@ xyz999 my-at-bookmark-name def999 * a fairly long descriptio… parent-bookmark↑1 ↑2){{ *}}
+# CHECK: 110: ~/jj-fit (@ xyz999 my-at-bookmark-name * a fairly long descriptio… parent-bookmark↑1 ↑2){{ *}}
 
 # Turned off, the full segment is drawn whatever the width
 set -U tide_jj_fit_width false
 _draw_widths 1 30
-# CHECK: 30: ~/jj-fit (@ xyz999 my-at-bookmark-name def999 * a fairly long descriptio… parent-bookmark↑1 ↑2){{ *}}
+# CHECK: 30: ~/jj-fit (@ xyz999 my-at-bookmark-name * a fairly long descriptio… parent-bookmark↑1 ↑2){{ *}}
 set -U tide_jj_fit_width true
 
 # Two lines: the top line shrinks the same way
 set -U tide_left_prompt_items pwd vcs newline character
 _draw_widths 1 85 30
-# CHECK: 85: ~/jj-fit (@ xyz999 my-at-bookmark-name def999 * parent-bookmark↑1 ↑2){{.*}}
+# CHECK: 85: ~/jj-fit (@ xyz999 my-at-bookmark-name * parent-bookmark↑1 ↑2){{.*}}
 # CHECK: 30: ~/jj-fit (@ xyz999 * ↑2){{.*}}
 
 # On the bottom line it isn't fitted, and no placeholder is left behind
 set -U tide_left_prompt_items pwd newline vcs character
 _draw_widths 2 30
-# CHECK: 30: {{.*}}(@ xyz999 my-at-bookmark-name def999 * a fairly long descriptio… parent-bookmark↑1 ↑2){{.*}}
+# CHECK: 30: {{.*}}(@ xyz999 my-at-bookmark-name * a fairly long descriptio… parent-bookmark↑1 ↑2){{.*}}
 
 cd /
 command rm -r $fake_bin $repo

@@ -29,7 +29,6 @@ if(self.contained_in("::trunk() & ~::@"),
             ".",
         ) ++ "\t" ++
         working_copies ++ "\t" ++
-        commit_id.shortest() ++ "\t" ++
         separate(" ",
             if(conflict, "(conflict)"),
             if(divergent, "(divergent)"),
@@ -82,7 +81,6 @@ if(self.contained_in("::trunk() & ~::@"),
     if test $tide_jj_bg_color = normal
         set -f bold_brmagenta (set_color brmagenta)
         set -f magenta (set_color magenta)
-        set -f bold_brblue (set_color brblue)
         set -f bold_brgreen (set_color brgreen)
         set -f bold_brred (set_color brred)
         set -f bold_yellow (set_color yellow)
@@ -91,7 +89,6 @@ if(self.contained_in("::trunk() & ~::@"),
     else # else we have a background, so we should just use the color controlled by the theme
         set -f bold_brmagenta (set_color $tide_jj_color)
         set -f magenta (set_color $tide_jj_color)
-        set -f bold_brblue (set_color $tide_jj_color)
         set -f bold_brgreen (set_color $tide_jj_color)
         set -f bold_brred (set_color $tide_jj_color)
         set -f bold_yellow (set_color $tide_jj_color)
@@ -144,10 +141,10 @@ if(self.contained_in("::trunk() & ~::@"),
         set -l parts (string split \t -- $line)
         set -l nparts (count $parts)
 
-        if test $nparts -ge 8
-            # @ line fields: change_id[1] author[2] bookmarks[3] working_copies[4] commit_id[5] status[6] immutable[7] description[8]
+        if test $nparts -ge 7
+            # @ line fields: change_id[1] author[2] bookmarks[3] working_copies[4] status[5] immutable[6] description[7]
             # Separate (divergent) from other status flags for distinct coloring
-            set -l st $parts[6]
+            set -l st $parts[5]
             set -l divergent_label ""
             set -l cid_color $bold_brmagenta
             if string match -q '*(divergent)*' -- "$st"
@@ -170,10 +167,10 @@ if(self.contained_in("::trunk() & ~::@"),
             if test "$st" = "*"
                 set status_color $bold_yellow
             end
-            if test "$parts[7]" = true
+            if test "$parts[6]" = true
                 set has_immutable 1
             end
-            if test "$st" = "(empty)"; and test -z "$parts[8]"
+            if test "$st" = "(empty)"; and test -z "$parts[7]"
                 set skipped_wc 1
                 set ahead (math $ahead - 1)
             end
@@ -221,12 +218,12 @@ if(self.contained_in("::trunk() & ~::@"),
             set -l desc_length 24
             string match -qr '^\d+$' -- "$tide_jj_description_length" && set desc_length $tide_jj_description_length
             set -l desc_label ""
-            if test -n "$parts[8]"; and test "$show_desc" = true
-                set -l desc $parts[8]
+            if test -n "$parts[7]"; and test "$show_desc" = true
+                set -l desc $parts[7]
                 if test $desc_length -gt 0; and test (string length -- $desc) -gt $desc_length
                     set desc (string sub -l $desc_length -- $desc)"…"
                 end
-                if test "$parts[8]" = "(no desc)"
+                if test "$parts[7]" = "(no desc)"
                     set desc_label " $status_color$desc$reset"
                 else
                     set desc_label " $desc"
@@ -237,7 +234,6 @@ if(self.contained_in("::trunk() & ~::@"),
             set -f at_cid "$cid_color$parts[1]$reset"
             set -f at_bm_full "$at_bookmarks$workspace_label"
             set -f at_bm_short "$at_bookmarks_short$workspace_label"
-            set -f at_commit " $bold_brblue$parts[5]$reset"
             set -f at_flags "$conflict_label $status_color$st$reset$divergent_label"
             set -f at_desc $desc_label
             set info 1
@@ -312,12 +308,11 @@ if(self.contained_in("::trunk() & ~::@"),
         set -l parentheses_color (set_color $tide_jj_color)
 
         # The full segment first, then shorter versions, each dropping one more
-        # optional field: description, ancestor bookmarks, commit id, then a
-        # shorter cut of the bookmark at @, and last only the change id, status
-        # and ahead/behind counts.
-        for body in "$at_bm_full$at_commit$at_flags$at_desc$ancestors" \
-            "$at_bm_full$at_commit$at_flags$ancestors" \
-            "$at_bm_full$at_commit$at_flags" \
+        # optional field: description, ancestor bookmarks, then a shorter cut of
+        # the bookmark at @, and last only the change id, status and ahead/behind
+        # counts.
+        for body in "$at_bm_full$at_flags$at_desc$ancestors" \
+            "$at_bm_full$at_flags$ancestors" \
             "$at_bm_full$at_flags" \
             "$at_bm_short$at_flags" \
             "$at_flags"
