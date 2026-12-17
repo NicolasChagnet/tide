@@ -35,6 +35,7 @@ tide_status_icon_failure ✘
 tide_sudo_icon 󱐋
 tide_terraform_icon 󱁢
 tide_toolbox_icon 
+tide_uv_icon 󱔎
 tide_vi_mode_icon_default D
 tide_vi_mode_icon_insert I
 tide_vi_mode_icon_replace R

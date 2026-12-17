@@ -86,6 +86,8 @@ tide_time_bg_color normal
 tide_time_color brblack
 tide_toolbox_bg_color normal
 tide_toolbox_color magenta
+tide_uv_bg_color normal
+tide_uv_color magenta
 tide_vi_mode_bg_color_default normal
 tide_vi_mode_bg_color_insert normal
 tide_vi_mode_bg_color_replace normal
